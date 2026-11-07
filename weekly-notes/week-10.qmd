@@ -1,0 +1,47 @@
+---
+title: "Week 10: The GLM Solution"
+description: "Geographic CV + Logistic Regression I"
+date: 2026-11-06
+---
+
+## Logistic Regression
+- Binary outcome (e.g. infected or not)
+- Link function Link(g): map outcome to our predictors without breaking the boundary rules
+- Boundary rules: bound by 0 and 1
+- Inverse link Link$(g^{-1})$: map predictors to outcome , turning mathematical score into real-world predictions
+
+| Model | Dependent | Value Bounds | Link Function | Inverse Link |
+| --- | --- | ---| --- | --- |
+| Logistic | Binomial | P(0, 1) | logit $ln(\frac{p}{1-p})$ | $g^{-1}$ or $\frac{e^n}{1+e^n}$ |
+| Poisson | Poisson | (0, inf) | log log($\mu$) | {e^n} |
+
+Odds: $\frac{p}{1-p}$ --> how many more times likely it is to happen than not
+
+Probability: Chances of something happening
+
+Odds ratio: $e^{coeff}$
+
+Odds ratio > 1 = probability > 50%
+
+## Geographic Cross Validation
+
+- Spatial leakage: k-folds doesn't account for spatial autocorrelation
+- District folds: use one area for training, while leaving others out
+
+## Odds and Ratios
+
+S-curve: sigmoid function for logistic regression
+
+Confusion matrix
+
+|             | Actual 1       | Actual 0       |
+| ----------- | -------------- | -------------- |
+| Predicted 1 | True positive  | False positive |
+| Predicted 0 | False negative | True negative  |
+
+1. Sensitivity = $\frac{TP}{TP + FN}$ --> proportion of correct positive predictions
+2. Specificity = $\frac{TN}{TN + FP}$ --> proportion of correct false predictions
+3. Precision = $\frac{TP}{TP + FP}$
+
+Optimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease
+

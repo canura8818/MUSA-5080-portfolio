@@ -1,0 +1,285 @@
+---
+title: "Week 9: Counts, Fishnets, and Dirty Data (not dirty dancing)"
+description: "Poisson regression and kernel density estimation"
+date: 2026-10-30
+---
+
+## Dirty Data
+- Traditional def: missing data, incorrect data, non-standardized formats
+- Richardson, Schultz & Crawford 2019:
+
+“Data derived from or influenced by corrupt, biased, and unlawful practices, including data that has been intentionally manipulated or ‘juked,’ as well as data that is distorted by individual and societal biases.”
+
+1. **Fabricated/Manipulated Data**
+  a. False arrests (planted evidence)
+  b. Downgraded crime classifications to “juke the stats”
+  c. Pressuring victims not to file reports
+2. **Systematically Biased Data**
+  a. Over-policing of certain communities → more recorded “crime”
+  b. Under-policing of white-collar crime → appears less common
+  c. Racial profiling → disproportionate stops/arrests
+3. **Missing/Incomplete Data**
+  a. Unreported crimes (especially in over-policed areas with low police trust)
+  b. Ignored complaints
+  c. Incomplete records
+4. **Proxy Problems**
+  a. Arrests ≠ crimes committed
+  b. Calls for service ≠ actual need
+  c. Gang database ≠ actual gang membership
+  
+**Dirty data results in a feedback loop**
+
+Algorithm-identified neighborhood --> more police --> more arrests --> algorithm confirmed
+
+## Different Regressions
+1. OLS breaks
+  a. It predicts negative burglaries. A straight line through a pile at zero dips below zero.
+  b. The spread grows with the mean. Busy cells vary a lot and quiet cells barely vary, so the busy cells dominate RMSE.
+  c. Counts are whole numbers ≥ 0. OLS doesn’t know that.
+2. Poisson regression
+  a. $Y \sim \text{Poisson}(\lambda)$
+  b. $log(\lambda) = \beta_0 + \beta_1 x_1 + \dots lambda = e^{\beta_0 + \beta_1 x_1 + \dots} \quad \text{always} > 0$
+  c. The exp() keeps predictions positive: exp(β) is the multiplicative change in expected count per one-unit change in x
+exp(0.20) ≈ 1.22 → each one-unit increase in x means 22% more expected burglaries
+  d. Assumes the variance equals the mean
+  e. If the variance is much bigger, that’s overdispersion
+    i. The fix is negative binomial regression (MASS::glm.nb): same idea, plus one extra parameter for the spread
+
+## Modeling Workflow
+1. Setup & Data Prep
+  - Load burglary & abandoned cars data
+  - Create fishnet
+  - Aggregate cells by var.
+2. Baseline Comparison
+  - Kernel density estimation (KDE) on 2025 burglary data
+  - Simple spatial smoothing
+3. Feature Engineering
+  - Abandoned Cars as "disorder indicator"
+    - Count abandoned cars in each cell
+    - KNN
+    - LISA (identify hot spots)
+    - Distance to hot spots (significant clusters)
+4. Count Regression Models
+  - Predict 2025 burglaries
+  - Fit Poisson regression
+  - Test for over dispersion
+  - Fit negative binomial (for handling many 0s)
+5. Spatial CV
+  - Leave one group out (train on n-1 districts, test on held-out districts)
+  - Calculate MAE/RMSE
+6. Model Comparison
+  - Compare regression models to KDE 2025 baseline
+  - Map predictions, actual, residuals
+  
+## Code Example
+
+```{r setup}
+library(tidyverse)
+library(sf)
+library(spdep)
+library(FNN)
+library(tigris)
+library(patchwork)
+options(tigris_use_cache = TRUE)
+
+# Chicago standard: Illinois East State Plane, US feet
+crs_chi <- 3435
+```
+
+### Load in Data
+
+```{r}
+carto_get <- function(sql) {
+  url <- paste0(
+    "https://phl.carto.com/api/v2/sql?format=GeoJSON&q=",
+    utils::URLencode(sql, reserved = TRUE)
+  )
+  st_read(url, quiet = TRUE)
+}
+```
+
+```{r}
+burg_sql <- function(year) {
+  paste0("SELECT the_geom, dispatch_date, text_general_code
+          FROM incidents_part1_part2
+          WHERE text_general_code = 'Burglary Residential'
+          AND dispatch_date >= '", year, "-01-01'
+          AND dispatch_date <  '", year + 1, "-01-01'
+          AND the_geom IS NOT NULL")
+}
+
+burg_2024 <- carto_get(burg_sql(2024)) %>% st_transform(2272)  # features
+burg_2025 <- carto_get(burg_sql(2025)) %>% st_transform(2272)  # outcome
+
+philly <- counties("PA", cb = TRUE, progress_bar = FALSE) %>%
+  filter(NAME == "Philadelphia") %>%
+  st_transform(2272)
+
+c(burg_2024 = nrow(burg_2024), burg_2025 = nrow(burg_2025))
+```
+
+```{r}
+get_311 <- function(service) {
+  carto_get(paste0(
+    "SELECT the_geom FROM public_cases_fc
+     WHERE service_name = '", service, "'
+       AND requested_datetime >= '2024-01-01'
+       AND requested_datetime < '2025-01-01'
+       AND the_geom IS NOT NULL"
+  )) %>%
+    st_transform(2272)
+}
+
+abandoned_cars <- get_311("Abandoned Vehicle")
+light_outages <- get_311("Street Light Outage")
+graffiti <- get_311("Graffiti Removal")
+```
+
+
+### Plot Points
+```{r}
+ggplot() +
+  geom_sf(data = philly, fill = "grey95", color = "grey60") +
+  geom_sf(data = burg_2025, size = 0.2, alpha = 0.4, color = "darkred") +
+  labs(title = "Residential burglaries, 2025") +
+  theme_void()
+```
+
+### Fishnet
+
+Fishnet grid gives spatially-equal sampling (remove neighborhood bias). Tracts 
+and block groups can vary hugely in size, so their counts aren’t comparable.
+Tract boundaries were drawn for population, not crime.
+
+```{r}
+fishnet <- st_make_grid(philly, cellsize = 500, square = TRUE) %>% # 500 feet cells (around a block)
+  st_sf() %>%
+  st_filter(philly) %>%                 # keep cells that touch the city
+  mutate(cell_id = row_number())
+
+fishnet <- fishnet %>%
+  mutate(burglaries = lengths(st_intersects(., burg_2025)))
+
+ggplot(fishnet) +
+  geom_sf(aes(fill = burglaries), color = NA) +
+  scale_fill_viridis_c(option = "magma", direction = -1, trans = "sqrt") +
+  labs(title = "Residential burglaries per 500-ft cell, 2025", fill = "count") +
+  theme_void()
+```
+
+### Build Model
+```{r}
+centroids <- st_centroid(fishnet)
+
+knn_dist <- function(from, to, k) {
+  nn <- get.knnx(st_coordinates(to), st_coordinates(from), k = k)
+  rowMeans(nn$nn.dist)
+}
+
+city_hall <- st_sfc(st_point(c(-75.1635, 39.9526)), crs = 4326) %>% st_transform(2272)
+
+fishnet <- fishnet %>%
+  mutate(
+    cars_cnt      = lengths(st_intersects(., abandoned_cars)),     # count in cell
+    light_nn1     = knn_dist(centroids, light_outages, k = 1),     # nearest distance
+    graffiti_nn3  = knn_dist(centroids, graffiti, k = 3),          # kNN distance
+    cityhall_mi   = as.numeric(st_distance(centroids, city_hall)) / 5280,
+    log_light_nn1    = log(light_nn1),                              # log the distances
+    log_graffiti_nn3 = log(graffiti_nn3)
+  )
+```
+
+### Hot Spot
+```{r}
+fishnet <- fishnet %>%
+  mutate(burg_2024 = lengths(st_intersects(., burg_2024)))
+
+nb <- knn2nb(knearneigh(st_coordinates(centroids), k = 8))   # 8 neighbors ≈ queen on a grid
+lw <- nb2listw(nb, style = "W")
+
+set.seed(5080)
+lisa <- localmoran_perm(fishnet$burg_2024, lw, nsim = 999)
+
+fishnet <- fishnet %>%
+  mutate(quadrant = attr(lisa, "quadr")$mean,
+         p_value  = lisa[, "Pr(folded) Sim"],
+         hotspot  = quadrant == "High-High" & p_value < 0.05)
+
+table(fishnet$hotspot)
+```
+
+```{r}
+ggplot() +
+  geom_sf(data = fishnet, fill = "grey95", color = NA) +
+  geom_sf(data = filter(fishnet, hotspot), fill = "red", color = NA) +
+  labs(title = "Burglary hotspots (High-High, p < 0.05), built from 2024") +
+  theme_void()
+```
+
+```{r}
+# Turn hot spots into feature
+hot_pts <- centroids[fishnet$hotspot, ]
+
+fishnet <- fishnet %>%
+  mutate(hotspot_dist_mi = knn_dist(centroids, hot_pts, k = 1) / 5280)
+```
+
+
+**Leakage check**
+
+Would I have this number at the moment of prediction?
+
+- Hotspots from 2025 burglaries, used to predict 2025 burglaries → no. That’s leakage.
+- Hotspots from 2024, used to predict 2025 → yes. Train on earlier, predict later.
+
+### OLS vs. Poisson
+```{r}
+f <- burglaries ~ cars_cnt + log_light_nn1 + log_graffiti_nn3 +
+                  cityhall_mi + hotspot_dist_mi
+
+ols  <- lm(f, data = fishnet)
+pois <- glm(f, family = "poisson", data = fishnet)
+
+fishnet <- fishnet %>%
+  mutate(pred_ols  = predict(ols),
+         pred_pois = predict(pois, type = "response"))   # counts, not log-counts!
+
+c(negative_ols = sum(fishnet$pred_ols < 0),
+  negative_pois = sum(fishnet$pred_pois < 0))
+```
+
+```{r}
+# Predicted vs Actual
+p1 <- ggplot(fishnet) + geom_sf(aes(fill = burglaries), color = NA) +
+  scale_fill_viridis_c(option = "magma", direction = -1, trans = "sqrt") +
+  labs(title = "Recorded, 2025") + theme_void()
+
+p2 <- ggplot(fishnet) + geom_sf(aes(fill = pred_pois), color = NA) +
+  scale_fill_viridis_c(option = "magma", direction = -1, trans = "sqrt") +
+  labs(title = "Predicted (Poisson)") + theme_void()
+
+p1 + p2
+```
+
+## Model Comparison
+```{r}
+bb  <- st_bbox(fishnet)   # the grid's extent, so every cell centroid falls inside the window
+win <- owin(xrange = c(bb["xmin"], bb["xmax"]), yrange = c(bb["ymin"], bb["ymax"]))
+
+xy_2024  <- st_coordinates(st_filter(burg_2024, philly))       # drop bad geocodes
+kde_2024 <- density(ppp(xy_2024[, 1], xy_2024[, 2], window = win), sigma = 1000)  # 1000 ft
+
+xy_cent <- st_coordinates(centroids)
+fishnet$kde_2024 <- safelookup(kde_2024, ppp(xy_cent[, 1], xy_cent[, 2], window = win))
+```
+
+```{r}
+# Compare top 10% of cells
+fishnet %>%
+  st_drop_geometry() %>%
+  mutate(model_top = pred_pois >= quantile(pred_pois, 0.9),
+         kde_top   = kde_2024  >= quantile(kde_2024, 0.9)) %>%
+  summarize(model = sum(burglaries[model_top]) / sum(burglaries),
+            kde   = sum(burglaries[kde_top])   / sum(burglaries))
+```
+

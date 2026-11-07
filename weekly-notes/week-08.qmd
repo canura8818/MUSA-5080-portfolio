@@ -1,6 +1,6 @@
 ---
 title: "Week 8: "
-description: "Local indicator of spatial association"
+description: "Local indicator of spatial association (LISA)"
 date: 2026-10-23
 ---
 

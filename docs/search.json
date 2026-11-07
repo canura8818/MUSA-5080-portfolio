@@ -39,7 +39,7 @@
     "href": "weekly-notes/index.html",
     "title": "Weekly Notes",
     "section": "",
-    "text": "Notes from each week of MUSA 5080. New entries appear here automatically — add a .qmd file to this folder and render.\n\n\n\n\n\n\n\n\n\n\n\nWeek 8:\n\n\n\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\nWeek 7: Spatial Autocorrelation in Errors\n\n\nWhere is the model wrong?\n\n\n\n\n\nOct 16, 2026\n\n\n\n\n\n\n\nWeek 6: Feature Engineering\n\n\nFeature transformations\n\n\n\n\n\nOct 9, 2026\n\n\n\n\n\n\n\nWeek 5: Machine learning\n\n\nMachine learning\n\n\n\n\n\nSep 25, 2026\n\n\n\n\n\n\n\nWeek 4: Coordinate Reference Systems\n\n\nWork with geo data\n\n\n\n\n\nSep 18, 2026\n\n\n\n\n\n\n\nWeek 3: ggplot & errors\n\n\nWorking with overlapping intervals and ggplot syntax\n\n\n\n\n\nSep 11, 2026\n\n\n\n\n\n\n\nWeek 2: Census Data\n\n\nTable functions and ACS data\n\n\n\n\n\nSep 4, 2026\n\n\n\n\n\n\n\nWeek 1: Getting Set Up\n\n\nFirst impressions, and getting the workflow running.\n\n\n\n\n\nAug 28, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Notes from each week of MUSA 5080. New entries appear here automatically — add a .qmd file to this folder and render.\n\n\n\n\n\n\n\n\n\n\n\nWeek 10: The GLM Solution\n\n\nGeographic CV + Logistic Regression I\n\n\n\n\n\nNov 6, 2026\n\n\n\n\n\n\n\nWeek 9: Counts, Fishnets, and Dirty Data (not dirty dancing)\n\n\nPoisson regression and kernel density estimation\n\n\n\n\n\nOct 30, 2026\n\n\n\n\n\n\n\nWeek 8:\n\n\nLocal indicator of spatial association (LISA)\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\nWeek 7: Spatial Autocorrelation in Errors\n\n\nWhere is the model wrong?\n\n\n\n\n\nOct 16, 2026\n\n\n\n\n\n\n\nWeek 6: Feature Engineering\n\n\nFeature transformations\n\n\n\n\n\nOct 9, 2026\n\n\n\n\n\n\n\nWeek 5: Machine learning\n\n\nMachine learning\n\n\n\n\n\nSep 25, 2026\n\n\n\n\n\n\n\nWeek 4: Coordinate Reference Systems\n\n\nWork with geo data\n\n\n\n\n\nSep 18, 2026\n\n\n\n\n\n\n\nWeek 3: ggplot & errors\n\n\nWorking with overlapping intervals and ggplot syntax\n\n\n\n\n\nSep 11, 2026\n\n\n\n\n\n\n\nWeek 2: Census Data\n\n\nTable functions and ACS data\n\n\n\n\n\nSep 4, 2026\n\n\n\n\n\n\n\nWeek 1: Getting Set Up\n\n\nFirst impressions, and getting the workflow running.\n\n\n\n\n\nAug 28, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "data/readme.html",
@@ -719,5 +719,54 @@
     "title": "Assignment 5: House Price Prediction, Chicago",
     "section": "Part 6: Reflection (about 300 words, as a team)",
     "text": "Part 6: Reflection (about 300 words, as a team)\n\nRead one coefficient twice: once as β̂, once for what it does to ŷ.\nWould you hand this model to the Assessor? What would you warn them about?\n\nYour answer:\nThe coefficient of age class C is -141166.45, which means that if a house is older than 60 years old, its sale price will be 141,166 dollars lower than that of a house built 20 or less years ago while holding other variables constant. The coefficient of dist_bus_mi is 40236.06, which means a 1 mile increase from a bus station will result in the house price going up by 40,000 dollars. In simple terms, the further away from a bus stop a house is, the more it will cost according to this model. Interaction terms tells us the effect of one variable on the coefficient of another. This means that when comparing the coefficient of log(house square foot) to predict sale price against the baseline community, the coefficient of log_sf in Archer Heights is 288,087 lower.\nBefore handing this model to an Assessor, the test CV RMSE will have to be calculated first to ensure that the model is generalizable and not massively overfitting on the train set. Due to the variable of interest being extremely skewed, the next study should log-transform sales price to create a normal distribution for linear regression. Another issue is whether the model meets the linear regression assumptions. Relationships in the real world area seldom linear and would require more complex non-linear models, which should be explored. Using more complex machine learning models should also predict sale prices more accurately. As a starting model, this would be a good place to start due to the inexpensive methods used, alongside the interpretability. Using black-box models will yield more accurate predictions, but the model cannot be understood as well, which is a trade-off to consider. If the goal is to show this model to a wide audience, then using a model like this would be recommended.\n\nWho did what\n\n\n\nName\nMain contribution\n\n\n\n\nThomas\nFind variables of interest to add\n\n\nTatar\nClean data, perform EDA, variable transformations\n\n\nTogether\nDecisions on modeling\n\n\n\n\n\nAI Team Statement\nWhat was your team’s AI policy and how was AI used in this assignment?\nUse AI for debugging, no generating code we don’t understand. Use existing class code for data cleaning and creation of spatial variables. Ideate different ways to use variables for modeling, we look at these suggestions and choose ourselves."
+  },
+  {
+    "objectID": "weekly-notes/week-08.html",
+    "href": "weekly-notes/week-08.html",
+    "title": "Week 8:",
+    "section": "",
+    "text": "Moran’s I of the residuals - do errors cluster?\nUsed for global measurements"
+  },
+  {
+    "objectID": "weekly-notes/week-08.html#key-concepts",
+    "href": "weekly-notes/week-08.html#key-concepts",
+    "title": "Week 8:",
+    "section": "",
+    "text": "Moran’s I of the residuals - do errors cluster?\nUsed for global measurements"
+  },
+  {
+    "objectID": "weekly-notes/week-08.html#lisa",
+    "href": "weekly-notes/week-08.html#lisa",
+    "title": "Week 8:",
+    "section": "LISA",
+    "text": "LISA\n\nLocal indicator of spatial association\nRow standardization before calculating Moran’s I\nMoran’s I: deviation * neighbour’s average / mean\nspdep(style = “W”) averages neighbors\n\n\n\n\n\n\n\n\n\nNeighbors under-predicted\nNeighbors over-predicted\n\n\n\n\n\nI’m under-predicted\nHigh–High: a pocket the model undervalues. A missing amenity.\nHigh–Low: one house worth more than its block. Something about the house.\n\n\nI’m over-predicted\nLow–High: one house worth less than its block. Something about the house.\nLow–Low: a pocket the model overvalues. A missing disamenity.\n\n\n\n\nClusters (HH, LL) point to a place: build a spatial feature.\nOutliers (HL, LH) point to a house: check the data, or accept that OPA can’t see it either."
+  },
+  {
+    "objectID": "weekly-notes/week-10.html",
+    "href": "weekly-notes/week-10.html",
+    "title": "Week 10: The GLM Solution",
+    "section": "",
+    "text": "Binary outcome (e.g. infected or not)\nLink function Link(g): map outcome to our predictors without breaking the boundary rules\nBoundary rules: bound by 0 and 1\nInverse link Link\\((g^{-1})\\): map predictors to outcome , turning mathematical score into real-world predictions\n\n\n\n\n\n\n\n\n\n\n\nModel\nDependent\nValue Bounds\nLink Function\nInverse Link\n\n\n\n\nLogistic\nBinomial\nP(0, 1)\nlogit \\(ln(\\frac{p}{1-p})\\)\n\\(g^{-1}\\) or \\(\\frac{e^n}{1+e^n}\\)\n\n\nPoisson\nPoisson\n(0, inf)\nlog log(\\(\\mu\\))\n{e^n}\n\n\n\nOdds: \\(\\frac{p}{1-p}\\) –&gt; how many more times likely it is to happen than not\nProbability: Chances of something happening\nOdds ratio: \\(e^{coeff}\\)\nOdds ratio &gt; 1 = probability &gt; 50%"
+  },
+  {
+    "objectID": "weekly-notes/week-10.html#logistic-regression",
+    "href": "weekly-notes/week-10.html#logistic-regression",
+    "title": "Week 10: The GLM Solution",
+    "section": "",
+    "text": "Binary outcome (e.g. infected or not)\nLink function Link(g): map outcome to our predictors without breaking the boundary rules\nBoundary rules: bound by 0 and 1\nInverse link Link\\((g^{-1})\\): map predictors to outcome , turning mathematical score into real-world predictions\n\n\n\n\n\n\n\n\n\n\n\nModel\nDependent\nValue Bounds\nLink Function\nInverse Link\n\n\n\n\nLogistic\nBinomial\nP(0, 1)\nlogit \\(ln(\\frac{p}{1-p})\\)\n\\(g^{-1}\\) or \\(\\frac{e^n}{1+e^n}\\)\n\n\nPoisson\nPoisson\n(0, inf)\nlog log(\\(\\mu\\))\n{e^n}\n\n\n\nOdds: \\(\\frac{p}{1-p}\\) –&gt; how many more times likely it is to happen than not\nProbability: Chances of something happening\nOdds ratio: \\(e^{coeff}\\)\nOdds ratio &gt; 1 = probability &gt; 50%"
+  },
+  {
+    "objectID": "weekly-notes/week-10.html#geographic-cross-validation",
+    "href": "weekly-notes/week-10.html#geographic-cross-validation",
+    "title": "Week 10: The GLM Solution",
+    "section": "Geographic Cross Validation",
+    "text": "Geographic Cross Validation\n\nSpatial leakage: k-folds doesn’t account for spatial autocorrelation\nDistrict folds: use one area for training, while leaving others out"
+  },
+  {
+    "objectID": "weekly-notes/week-10.html#odds-and-ratios",
+    "href": "weekly-notes/week-10.html#odds-and-ratios",
+    "title": "Week 10: The GLM Solution",
+    "section": "Odds and Ratios",
+    "text": "Odds and Ratios\nS-curve: sigmoid function for logistic regression\nConfusion matrix\n\n\n\n\nActual 1\nActual 0\n\n\n\n\nPredicted 1\nTrue positive\nFalse positive\n\n\nPredicted 0\nFalse negative\nTrue negative\n\n\n\n\nSensitivity = \\(\\frac{TP}{TP + FN}\\) –&gt; proportion of correct positive predictions\nSpecificity = \\(\\frac{TN}{TN + FP}\\) –&gt; proportion of correct false predictions\nPrecision = \\(\\frac{TP}{TP + FP}\\)\n\nOptimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease"
   }
 ]
