@@ -71,6 +71,8 @@ exp(0.20) ≈ 1.22 → each one-unit increase in x means 22% more expected burgl
   - Compare regression models to KDE 2025 baseline
   - Map predictions, actual, residuals
   
+**Recidivism**: A person who committed a crime is more likely to relapse
+  
 ## Code Example
 
 ```{r setup}

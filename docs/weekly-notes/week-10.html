@@ -280,10 +280,14 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Odds: <span class="math inline">\(\frac{p}{1-p}\)</span> –&gt; how many more times likely it is to happen than not</p>
-<p>Probability: Chances of something happening</p>
-<p>Odds ratio: <span class="math inline">\(e^{coeff}\)</span></p>
-<p>Odds ratio &gt; 1 = probability &gt; 50%</p>
+<ul>
+<li>Probability: Chances of something happening (0-1)</li>
+<li>Odds: <span class="math inline">\(\frac{p}{1-p}\)</span> –&gt; how many more times likely it is to happen than not (0-<span class="math inline">\(\infty\)</span>)</li>
+<li>log(Odds): (<span class="math inline">\(-\infty\)</span> to <span class="math inline">\(\infty\)</span>)</li>
+<li>exp(log(odds)) = Probability</li>
+<li>Odds ratio: <span class="math inline">\(e^{coeff}\)</span></li>
+<li>Odds ratio &gt; 1 = probability &gt; 50%</li>
+</ul>
 </section>
 <section id="geographic-cross-validation" class="level2">
 <h2 class="anchored" data-anchor-id="geographic-cross-validation">Geographic Cross Validation</h2>
@@ -322,7 +326,12 @@ window.Quarto = {
 <li>Specificity = <span class="math inline">\(\frac{TN}{TN + FP}\)</span> –&gt; proportion of correct false predictions</li>
 <li>Precision = <span class="math inline">\(\frac{TP}{TP + FP}\)</span></li>
 </ol>
-<p>Optimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease</p>
+<ul>
+<li>Lower cutoff results in +Sensitivity and -Specificity</li>
+<li>Increase cutoff results in -Sensitivity and +Specificity</li>
+<li>Accuracy can be misleading, accurately predicting true negatives may be less important than true positives.</li>
+<li>Optimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease</li>
+</ul>
 
 
 <!-- -->
@@ -798,35 +807,37 @@ window.Quarto = {
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Logistic <span class="pp">|</span> Binomial <span class="pp">|</span> P(0, 1) <span class="pp">|</span> logit $ln(\frac{p}{1-p})$ <span class="pp">|</span> $g^{-1}$ or $\frac{e^n}{1+e^n}$ <span class="pp">|</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Poisson <span class="pp">|</span> Poisson <span class="pp">|</span> (0, inf) <span class="pp">|</span> log log($\mu$) <span class="pp">|</span> {e^n} <span class="pp">|</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>Odds: $\frac{p}{1-p}$ --&gt; how many more times likely it is to happen than not</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>Probability: Chances of something happening</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>Odds ratio: $e^{coeff}$</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>Odds ratio &gt; 1 = probability &gt; 50%</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Geographic Cross Validation</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Spatial leakage: k-folds doesn't account for spatial autocorrelation</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>District folds: use one area for training, while leaving others out</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Odds and Ratios</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>S-curve: sigmoid function for logistic regression</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>Confusion matrix</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>             <span class="pp">|</span> Actual 1       <span class="pp">|</span> Actual 0       <span class="pp">|</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">| -----------</span> <span class="pp">| --------------</span> <span class="pp">| --------------</span> <span class="pp">|</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predicted 1 <span class="pp">|</span> True positive  <span class="pp">|</span> False positive <span class="pp">|</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predicted 0 <span class="pp">|</span> False negative <span class="pp">|</span> True negative  <span class="pp">|</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Sensitivity = $\frac{TP}{TP + FN}$ --&gt; proportion of correct positive predictions</span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Specificity = $\frac{TN}{TN + FP}$ --&gt; proportion of correct false predictions</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Precision = $\frac{TP}{TP + FP}$</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>Optimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Probability: Chances of something happening (0-1)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Odds: $\frac{p}{1-p}$ --&gt; how many more times likely it is to happen than not (0-$\infty$)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>log(Odds): ($-\infty$ to $\infty$)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>exp(log(odds)) = Probability</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Odds ratio: $e^{coeff}$</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Odds ratio &gt; 1 = probability &gt; 50%</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## Geographic Cross Validation</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Spatial leakage: k-folds doesn't account for spatial autocorrelation</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>District folds: use one area for training, while leaving others out</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Odds and Ratios</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>S-curve: sigmoid function for logistic regression</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>Confusion matrix</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>             <span class="pp">|</span> Actual 1       <span class="pp">|</span> Actual 0       <span class="pp">|</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">| -----------</span> <span class="pp">| --------------</span> <span class="pp">| --------------</span> <span class="pp">|</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predicted 1 <span class="pp">|</span> True positive  <span class="pp">|</span> False positive <span class="pp">|</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predicted 0 <span class="pp">|</span> False negative <span class="pp">|</span> True negative  <span class="pp">|</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Sensitivity = $\frac{TP}{TP + FN}$ --&gt; proportion of correct positive predictions</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Specificity = $\frac{TN}{TN + FP}$ --&gt; proportion of correct false predictions</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Precision = $\frac{TP}{TP + FP}$</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Lower cutoff results in +Sensitivity and -Specificity</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increase cutoff results in -Sensitivity and +Specificity</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Accuracy can be misleading, accurately predicting true negatives may be less important than true positives. </span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Optimizing false positive/negative depends on the problem. Wrongful incarceration vs False negative diagnosis for disease</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
