@@ -1,5 +1,5 @@
 ---
-title: "Final Challenge: OLS model of new construction permits by block group"
+title: "Assignment Final Challenge: OLS model of new construction permits by block group"
 subtitle: "Final Project"
 author: "Tatar Anurakwongsri"
 date: 2026-12-11

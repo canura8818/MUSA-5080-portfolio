@@ -1,5 +1,5 @@
 ---
-title: "Test"
+title: "Assignment: Test"
 date: 2026-10-16
 format:
   html:
