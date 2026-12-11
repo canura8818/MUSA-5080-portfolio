@@ -1,12 +1,14 @@
 ---
 title: "Final Challenge: OLS model of new construction permits by block group"
+subtitle: "MUSA 5080 · Fall 2026"
 author: "Tatar Anurakwongsri"
-date: 2026-12-11
+date: today
 format:
   html:
-    toc: true
     code-fold: show
-    code-tools: true
+    toc: true
+    toc-depth: 2
+    embed-resources: true
 execute:
   warning: false
   message: false
