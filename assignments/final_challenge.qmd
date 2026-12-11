@@ -13,6 +13,6 @@ execute:
 freeze: false
 ---
 
-![Link to page](https://gilrezin.github.io/philly-permit-prediction)
+![Link to page](https://gilrezin.github.io/philly-permit-prediction/final_challenge.html)
 
 ![Link to repo](https://github.com/gilrezin/philly-permit-prediction)
