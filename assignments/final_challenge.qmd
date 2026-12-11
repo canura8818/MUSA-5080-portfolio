@@ -1,0 +1,18 @@
+---
+title: "Final Challenge: OLS model of new construction permits by block group"
+author: "Tatar Anurakwongsri"
+date: 2026-12-11
+format:
+  html:
+    toc: true
+    code-fold: show
+    code-tools: true
+execute:
+  warning: false
+  message: false
+freeze: false
+---
+
+![Link to page](https://gilrezin.github.io/philly-permit-prediction)
+
+![Link to repo](https://github.com/gilrezin/philly-permit-prediction)
