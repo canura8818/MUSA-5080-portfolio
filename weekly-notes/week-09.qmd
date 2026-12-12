@@ -82,6 +82,7 @@ library(spdep)
 library(FNN)
 library(tigris)
 library(patchwork)
+library(spatstat)
 options(tigris_use_cache = TRUE)
 
 # Chicago standard: Illinois East State Plane, US feet
