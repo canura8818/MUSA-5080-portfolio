@@ -1,6 +1,8 @@
 ---
 title: "Week 11: Is the Model Race-Blind?"
 subtitle: "A guided, worked example: logistic regression from start to finish"
+author: "Tatar Anurakwongsri"
+date: 11/13/2026
 format:
   html:
     toc: true

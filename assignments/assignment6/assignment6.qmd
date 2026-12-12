@@ -2,7 +2,7 @@
 title: "Assignment 6: Parole Reform"
 subtitle: "MUSA 5080 · Fall 2026"
 author: "Tatar Anurakwongsri"
-date: today
+date: 11/24/2026
 format:
   html:
     code-fold: show
